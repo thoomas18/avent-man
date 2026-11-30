@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendrier de l'Avent - Mon Amour ❤️</title>
+<style>
+  :root {
+    --bg-gradient: linear-gradient(135deg, #4a0e1c 0%, #801b32 50%, #2b0710 100%);
+    --card-bg: rgba(255, 245, 247, 0.92);
+    --card-border: #e5b299;
+    --card-text: #590d22;
+    --accent: #c9184a;
+    --opened-bg: #ffd6e0;
+    --opened-text: #590d22;
+    --header-text: #fff0f3;
+    --modal-bg: #ffffff;
+    --modal-text: #222222;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg-gradient);
+    color: var(--header-text);
+    min-height: 100vh;
+    padding: 20px;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  .snowflakes {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .snowflake {
+    position: absolute; top: -20px; color: rgba(255, 255, 255, 0.7);
+    font-size: 1.2em; user-select: none;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 0.8; }
+    100% { transform: translateY(105vh) rotate(360deg); opacity: 0.2; }
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  header {
+    text-align: center;
+    padding: 25px 10px 35px;
+  }
+  header h1 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    margin-bottom: 8px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    cursor: pointer;
+    user-select: none;
+  }
+  header p {
+    font-size: 1.05rem;
+    opacity: 0.9;
+  }
+  .test-badge {
+    display: none;
+    background: #ff9800;
+    color: #000;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    margin-top: 12px;
+  }
+  .reset-btn {
+    background: #222;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 3px 10px;
+    margin-left: 8px;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  .reset-btn:hover { background: #444; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 16px;
+    padding-bottom: 40px;
+  }
+
+  .door {
+    aspect-ratio: 1 / 1;
+    background: var(--card-bg);
+    border: 2px solid var(--card-border);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    user-select: none;
+  }
+  .door:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 10px 22px rgba(0,0,0,0.3);
+  }
+  .door-number {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--card-text);
+  }
+  .door-status {
+    font-size: 0.75rem;
+    margin-top: 6px;
+    opacity: 0.8;
+    color: var(--card-text);
+  }
+  .door.opened {
+    background: var(--opened-bg);
+    color: var(--opened-text);
+    border-color: var(--accent);
+  }
+  .door.opened .door-number,
+  .door.opened .door-status {
+    color: var(--opened-text);
+  }
+  .door.locked {
+    opacity: 0.75;
+  }
+  .door.shake {
+    animation: shake 0.4s ease-in-out;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-4px); }
+  }
+
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: var(--modal-bg);
+    color: var(--modal-text);
+    max-width: 520px;
+    width: 100%;
+    border-radius: 20px;
+    padding: 28px;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    text-align: center;
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-close {
+    position: absolute; top: 14px; right: 18px;
+    background: none; border: none; font-size: 1.8rem;
+    cursor: pointer; color: #666; line-height: 1;
+  }
+  .modal-day {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+  }
+  .modal h2 {
+    font-size: 1.5rem;
+    margin-bottom: 14px;
+    color: #111;
+  }
+  .modal p {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: #333;
+    margin-bottom: 16px;
+    white-space: pre-line;
+  }
+  .modal img {
+    max-width: 100%;
+    max-height: 280px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    object-fit: cover;
+  }
+  .modal-btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-weight: bold;
+    margin-top: 8px;
+    transition: opacity 0.2s;
+  }
+  .modal-btn:hover { opacity: 0.9; }
+  .voucher {
+    border: 2px dashed var(--accent);
+    background: #fafafa;
+    padding: 16px;
+    border-radius: 12px;
+    margin: 12px 0;
+    font-weight: 600;
+    color: #222;
+  }
+</style>
+</head>
+<body>
+
+<div class="snowflakes" id="snowflakes"></div>
+
+<div class="container">
+  <header>
+    <h1 id="cal-title">Calendrier de l'avent de Manon ❤️</h1>
+    <p>Une surprise chaque jour en attendant Noël...</p>
+    <div class="test-badge" id="test-badge">
+      🔧 MODE APERÇU ACTIVÉ
+      <button class="reset-btn" id="reset-btn" title="Remettre toutes les cases à zéro">Réinitialiser</button>
+    </div>
+  </header>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" id="modal-close">&times;</button>
+    <div class="modal-day" id="modal-day">Jour 1</div>
+    <h2 id="modal-title">Titre</h2>
+    <img id="modal-img" src="" alt="" style="display:none;">
+    <p id="modal-text"></p>
+    <div class="voucher" id="modal-voucher" style="display:none;"></div>
+    <a class="modal-btn" id="modal-link" href="#" target="_blank" rel="noopener" style="display:none;">Ouvrir le lien</a>
+  </div>
+</div>
+
+<script>
+// =========================================================================
+// ⚙️ CONFIGURATION À PERSONNALISER ICI (Modifie simplement les 24 jours)
+// =========================================================================
+const CONFIG = {
+  storageKey: "avent_copine_2026",
+  particleChar: "♥",
+  days: {
+    "1": {
+        "title": "C'est parti pour 24 jours avant noël ❤️",
+        "text": "Chaque jour une petite surprise pour toi ma chérie. On commence par une petite musique de Noël!",
+        "link": "https://open.spotify.com/intl-fr/track/1ptjlUQVgqQ7vCVfotzgiG?si=c9c5d3df7eb24c4e",
+        "linkText": "Met toi dans l'ambiance avec cette chanson 🎶"
+    },
+    "2": {
+        "title": "Soirée gommage",
+        "text": "Ce soir,c'est GOMMAGE !! Vivement la douche",
+        "voucher": "🎟️ BON POUR : UN gommage en duo avec moi, accompagné d'un massage",
+    },
+    "3": {
+        "title": "ça va glisser !",
+        "voucher": "🎟️ BON POUR : Une soirée patin en duo",
+        "image": "https://gazettesports.fr/wp-content/uploads/2019/01/hockey-les-gothiques-vs-lyon-_0003-leandre-leber-gazettesports.jpg"
+    },
+    "4": {
+        "title": "Déclarationd'amour",
+        "text": "Je veux que tu sache que tu es tout pour moi, je pense à toi tout le temps, tu es la personne la plus importante de ma vie. Je t'aime plus que tout ma chérie ❤️",
+    },
+    "5": {
+        "title": "Surprise Gourmande",
+        "voucher": "🎟️ Je t'achète une sucrerie de ton choix"
+    },
+    "6": {
+        "title": "Au travail petit lutin !",
+        "text": "Aujourd'hui, premier jour de travail, allez on se motive et on se donne à fond ! Je suis fier de toi ma chérie ❤️"
+    },
+    "7": {
+        "title": "Surprise du 7 décembre",
+        "text": "Écris ici ton message personnalisé, une anecdote ou un indice pour un petit cadeau caché !"
+    },
+    "8": {
+        "title": "Surprise du 8 décembre",
+        "text": "Écris ici ton message personnalisé, une anecdote ou un indice pour un petit cadeau caché !"
+    },
+    "9": {
+        "title": "Surprise gustative",
+        "voucher": "On s'achète un redbull ? "
+    },
+    "10": {
+        "title": "Surprise du 10 décembre",
+        "text": "Écris ici ton message personnalisé, une anecdote ou un indice pour un petit cadeau caché !"
+    },
+    "11": {
+        "title": "Surprise du 11 décembre",
+        "text": "Écris ici ton message personnalisé, une anecdote ou un indice pour un petit cadeau caché !"
+    },
+    "12": {
+        "title": "Cadeau DUO",
+        "text": "Serait-tu partante "
+    },
+    "13": {
+        "title": "Retour au marché de noël",
+        "text": "Allez, on retourne travailler ! allez c'est parti, on se bouge petit lutin !"
+    },
+    "14": {
+        "title": "Surprise du 14 décembre",
+        "text": "Écris ici ton message personnalisé, une anecdote ou un indice pour un petit cadeau caché !"
+    },
+    "15": {
+        "title": "Cadeau DUO",
+        "voucher": "Serait-tu partante pour qu'on se fasse un masque en duo ?"
+    },
+    "16": {
+        "title": "Surprise du 16 décembre",
+        "text": ""
+    },
+    "17": {
+        "title": "Surprise du 17 décembre",
+        "text": "Écris ici ton message personnalisé, une anecdote ou un indice pour un petit cadeau caché !"
+    },
+    "18": {
+        "title": "Journée spéciale du 18 décembre",
+        "text": "JOYEUX ANNIVERSAIRE MA CHÉRIE ❤️ Je t'aime plus que tout, tu es la personne la plus importante de ma vie. Je te souhaite une merveilleuse journée remplie d'amour et de bonheur. 🎉🎂"
+    },
+    "19": {
+        "title": "Surprise du 19 décembre",
+        "text": "Écris ici ton message personnalisé, une anecdote ou un indice pour un petit cadeau caché !"
+    },
+    "20": {
+        "title": "Surprise du 20 décembre",
+        "text": "Écris ici ton message personnalisé, une anecdote ou un indice pour un petit cadeau caché !"
+    },
+    "21": {
+        "title": "Surprise du 21 décembre",
+        "text": "Écris ici ton message personnalisé, une anecdote ou un indice pour un petit cadeau caché !"
+    },
+    "22": {
+        "title": "Surprise du 22 décembre",
+        "text": "Écris ici ton message personnalisé, une anecdote ou un indice pour un petit cadeau caché !"
+    },
+    "23": {
+        "title": "Surprise du 23 décembre",
+        "text": "Écris ici ton message personnalisé, une anecdote ou un indice pour un petit cadeau caché !"
+    },
+    "24": {
+        "title": "Joyeux Noël mon amour ✨",
+        "text": "Merci pour cette merveilleuse année à tes côtés. Regarde sous le sapin pour ton vrai cadeau..."
+    }
+}
+};
+// =========================================================================
+
+let testMode = new URLSearchParams(window.location.search).get('test') === 'true';
+let titleClicks = 0;
+const testBadge = document.getElementById('test-badge');
+if (testMode) testBadge.style.display = 'inline-block';
+
+document.getElementById('cal-title').addEventListener('click', () => {
+  titleClicks++;
+  if (titleClicks >= 5) {
+    testMode = !testMode;
+    testBadge.style.display = testMode ? 'inline-block' : 'none';
+    renderGrid();
+    titleClicks = 0;
+  }
+});
+
+document.getElementById('reset-btn').addEventListener('click', () => {
+  localStorage.removeItem(CONFIG.storageKey);
+  renderGrid();
+});
+
+const snowContainer = document.getElementById('snowflakes');
+for (let i = 0; i < 28; i++) {
+  const flake = document.createElement('div');
+  flake.className = 'snowflake';
+  flake.textContent = CONFIG.particleChar;
+  flake.style.left = Math.random() * 100 + 'vw';
+  flake.style.animationDuration = (Math.random() * 6 + 6) + 's';
+  flake.style.animationDelay = (Math.random() * 5) + 's';
+  flake.style.fontSize = (Math.random() * 10 + 12) + 'px';
+  snowContainer.appendChild(flake);
+}
+
+function isDayUnlocked(day) {
+  if (testMode) return true;
+  const now = new Date();
+  const month = now.getMonth(); // 11 = Décembre
+  const date = now.getDate();
+  if (month === 11 && date >= day) return true;
+  return false;
+}
+
+function getOpenedDays() {
+  try {
+    return JSON.parse(localStorage.getItem(CONFIG.storageKey)) || [];
+  } catch { return []; }
+}
+
+function markDayOpened(day) {
+  if (testMode) return; // Ne sauvegarde pas en mode aperçu
+  const opened = getOpenedDays();
+  if (!opened.includes(day)) {
+    opened.push(day);
+    localStorage.setItem(CONFIG.storageKey, JSON.stringify(opened));
+  }
+}
+
+const doorOrder = [14, 3, 21, 8, 19, 1, 12, 24, 6, 17, 10, 4, 22, 15, 2, 11, 20, 7, 16, 5, 23, 9, 18, 13];
+
+function renderGrid() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  const openedDays = getOpenedDays();
+
+  doorOrder.forEach(day => {
+    const unlocked = isDayUnlocked(day);
+    const isOpened = openedDays.includes(day) && unlocked;
+    const door = document.createElement('div');
+    door.className = 'door' + (isOpened ? ' opened' : '') + (!unlocked ? ' locked' : '');
+    
+    door.innerHTML = `
+      <div class="door-number">${day}</div>
+      <div class="door-status">${isOpened ? '✨ Ouvert' : (unlocked ? '🎁 Ouvrir' : '🔒 ' + day + ' déc.')}</div>
+    `;
+
+    door.addEventListener('click', () => {
+      if (!isDayUnlocked(day)) {
+        door.classList.remove('shake');
+        void door.offsetWidth;
+        door.classList.add('shake');
+        return;
+      }
+      markDayOpened(day);
+      renderGrid();
+      openModal(day);
+    });
+
+    grid.appendChild(door);
+  });
+}
+
+const overlay = document.getElementById('modal-overlay');
+document.getElementById('modal-close').addEventListener('click', () => overlay.classList.remove('active'));
+overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('active'); });
+
+function openModal(day) {
+  const data = CONFIG.days[day] || { title: `Jour ${day}`, text: "Surprise du jour !" };
+  document.getElementById('modal-day').textContent = `${day} Décembre`;
+  document.getElementById('modal-title').textContent = data.title || `Surprise du ${day}`;
+  document.getElementById('modal-text').textContent = data.text || "";
+
+  const imgEl = document.getElementById('modal-img');
+  if (data.image) {
+    imgEl.src = data.image;
+    imgEl.style.display = 'block';
+  } else {
+    imgEl.style.display = 'none';
+  }
+
+  const voucherEl = document.getElementById('modal-voucher');
+  if (data.voucher) {
+    voucherEl.textContent = data.voucher;
+    voucherEl.style.display = 'block';
+  } else {
+    voucherEl.style.display = 'none';
+  }
+
+  const linkEl = document.getElementById('modal-link');
+  if (data.link) {
+    linkEl.href = data.link;
+    linkEl.textContent = data.linkText || "Découvrir la surprise";
+    linkEl.style.display = 'inline-block';
+  } else {
+    linkEl.style.display = 'none';
+  }
+
+  overlay.classList.add('active');
+}
+
+renderGrid();
+</script>
+</body>
+</html>
